@@ -62,12 +62,18 @@ async function startServer() {
   const handle = app.getRequestHandler();
   await app.prepare();
 
-  const server = createServer({ key: readFileSync(keyPath), cert: readFileSync(certPath) }, (req, res) => {
+  // Phoenix Shield: spots scanners and attack tools probing this server (it listens on the
+  // whole network). Watch mode by default: it only logs. SHIELD_MODE=enforce blocks them.
+  const { createShield } = await import("./src/lib/shield/index.mjs");
+  const shield = createShield(process.env);
+  if (shield.config.mode !== "off") console.log(`Phoenix Shield is on (${shield.config.mode} mode).`);
+
+  const server = createServer({ key: readFileSync(keyPath), cert: readFileSync(certPath) }, shield.wrap((req, res) => {
     // Nothing sits in front of this server, so the only trustworthy client address is the
     // connection's own. Overwrite whatever the client sent: the login rate limit keys on it.
     req.headers["x-forwarded-for"] = req.socket.remoteAddress ?? "unknown";
     return handle(req, res);
-  });
+  }));
   // Keep idle connections open between taps. Node's 5 s default meant the phone
   // usually had to open a new TCP + TLS connection for each tap: two extra round
   // trips (~0.6 s over mobile data/Tailscale) before the request even started.

@@ -184,9 +184,17 @@ internet → (your connection) → Network profile type → **Private**.
 | Internet | Nothing is port-forwarded on your router; the PC has no public address | Not reachable from the internet |
 | Other devices on your Wi-Fi → OpenFit | Firewall rule limited to your iPhone's IP, **plus** `APP_PASSCODE` | Only your phone, and only with the passcode |
 | Malicious websites → OpenFit | Host check (blocks DNS rebinding), CSRF origin check, frame blocking | Blocked |
+| Scanners and attack tools → OpenFit (HTTPS server) | Phoenix Shield: spots scanner tools, probes for files like `/.env`, SQL injection in URLs and passcode guessing | Logged (watch mode); set `SHIELD_MODE=enforce` in `.env` to slow down and block them |
 | Other devices → Ollama | Ollama listening on localhost only | Only programs on this PC |
 | Malicious websites → Ollama | `OLLAMA_ORIGINS` not set | Blocked |
 | Your data at rest | SQLite file on your PC (`prisma/openfit.db`) | Never leaves the PC; only food barcodes go to Open Food Facts |
+
+**Phoenix Shield** watches the HTTPS server (`npm run start:https`) for attack tools. It starts in
+watch mode: lines starting with `[shield]` in the server window show what it would have blocked, and
+nothing is blocked. After a week with no `[shield]` lines about your own phone, set
+`SHIELD_MODE=enforce` in `.env` and restart: a visitor that looks like a scanner then gets
+"slow down" (429) and, if it keeps going, is blocked for 24 hours (403). This PC is never blocked.
+`SHIELD_WEBHOOK_URL` sends each alert to a Slack, Discord or ntfy webhook too.
 
 **Lock Ollama down if `OLLAMA_HOST=0.0.0.0` is set** (the checkup's "Ollama is private to
 this PC" check shows a warning). Pick one:

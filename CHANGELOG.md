@@ -2,6 +2,18 @@
 
 All notable changes to OpenFit. Versions follow [Semantic Versioning](https://semver.org).
 
+## [Unreleased]
+
+### Added
+
+- **Phoenix Shield watches the HTTPS server for attack tools.** The server listens on your whole
+  network so your phone can reach it, which also means anything else on that network can knock.
+  Shield scores every visitor: scanner tools (sqlmap, nuclei, nmap…), probes for files such as `.env`
+  or the database, SQL injection and other attack strings in URLs, bursts of missing pages, machine-speed
+  requests and passcode guessing. It starts in **watch mode** and only logs (`[shield]` lines in the
+  server window). Set `SHIELD_MODE=enforce` in `.env` to slow such visitors down at 50 points and
+  block them for 24 hours at 100. This PC is never scored. `robots.txt` now keeps every crawler out.
+
 ## [0.1.11] - 2026-10-22
 
 ### Added
