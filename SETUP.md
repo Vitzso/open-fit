@@ -186,7 +186,7 @@ internet → (your connection) → Network profile type → **Private**.
 | Malicious websites → OpenFit | Host check (blocks DNS rebinding), CSRF origin check, frame blocking | Blocked |
 | Other devices → Ollama | Ollama listening on localhost only | Only programs on this PC |
 | Malicious websites → Ollama | `OLLAMA_ORIGINS` not set | Blocked |
-| Your data at rest | SQLite file on your PC (`prisma/openfit.db`) | Never leaves the PC; only food barcodes go to Open Food Facts |
+| Your data at rest | SQLite file on your PC (`prisma/openfit.db`) | Stays on the PC, with offline copies on your phone; barcodes go to Open Food Facts. See the [privacy policy](PRIVACY.md) |
 
 **Lock Ollama down if `OLLAMA_HOST=0.0.0.0` is set** (the checkup's "Ollama is private to
 this PC" check shows a warning). Pick one:

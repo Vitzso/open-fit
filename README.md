@@ -68,7 +68,7 @@ your coach from the same numbers. It reads the same database as the phone, so th
 
 ## 🔒 Private by design
 
-- **Nothing leaves your network.** The app, the database and the AI model all run on your PC. The only outside call is the barcode lookup (Open Food Facts), which sends the barcode and nothing else.
+- **Your fitness data stays on your PC and private network.** The app, the database and, by default, the AI model all run on your PC. Barcode lookups send the barcode to Open Food Facts. The [privacy policy](PRIVACY.md) lists every outside connection.
 - **The phone never talks to the AI directly.** OpenFit relays coach requests, so Ollama can stay private to your PC.
 - **Locked by a passcode** with brute-force protection, HTTPS with your own certificate authority, and protection against DNS-rebinding and cross-site requests.
 - **Your data is a file you own:** `prisma/openfit.db`, plus a full JSON export in Settings.
