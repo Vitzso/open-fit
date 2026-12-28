@@ -2,6 +2,20 @@
 
 All notable changes to OpenFit. Versions follow [Semantic Versioning](https://semver.org).
 
+## [0.1.13] - 2026-12-28
+
+### Added
+
+- **Privacy policy** ([PRIVACY.md](PRIVACY.md)): what OpenFit stores and which requests leave your
+  network.
+
+### Fixed
+
+- **"Nothing leaves your network" was not accurate.** Barcode lookups send the barcode to Open Food
+  Facts, and the descriptions now say so.
+
+There is no 0.1.12 entry: that number was only used for the Mac download attached to 0.1.11.
+
 ## [0.1.11] - 2026-10-22
 
 ### Added
@@ -222,6 +236,7 @@ All notable changes to OpenFit. Versions follow [Semantic Versioning](https://se
 First release: workout logging with ready-made programs, nutrition logging with a camera barcode scanner,
 body-weight tracking, a local AI coach through Ollama, passcode lock, HTTPS and the one-click Windows setup.
 
+[0.1.13]: https://github.com/Vitzso/open-fit/releases/tag/v0.1.13
 [0.1.2]: https://github.com/Vitzso/open-fit/releases/tag/v0.1.2
 [0.1.1]: https://github.com/Vitzso/open-fit/releases/tag/v0.1.1
 [0.1.0]: https://github.com/Vitzso/open-fit/commit/50a2b9f
