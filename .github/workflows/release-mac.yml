@@ -1,0 +1,64 @@
+# Builds the Mac installer (desktop/dist/OpenFit-Setup-<version>-mac-arm64.dmg). Pull requests that
+# touch the desktop app build it as a check; a version tag also attaches it to that GitHub release.
+# The app is ad-hoc signed only, so macOS asks users to allow it the first time (Open Anyway).
+name: Release Mac installer
+
+on:
+  push:
+    tags: ["v*.*.*"]
+  pull_request:
+    paths: ["desktop/**", ".github/workflows/release-mac.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write # attach the installer to the release
+
+concurrency:
+  group: release-mac-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: macos-latest # Apple silicon
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+
+      - name: Install OpenFit's packages
+        run: npm ci
+
+      - name: Install the desktop app's packages
+        working-directory: desktop
+        run: npm ci
+
+      - name: Build the installer
+        working-directory: desktop
+        run: npm run dist:mac -- --publish never
+
+      - name: Check the app contains OpenFit and its packages
+        working-directory: desktop/dist/mac-arm64/OpenFit.app/Contents/Resources/openfit
+        run: |
+          test -f openfit-files.json
+          test -f .next/BUILD_ID
+          test -f node_modules/next/dist/bin/next
+          test -f node_modules/prisma/build/index.js
+
+      - name: Upload the installer
+        uses: actions/upload-artifact@v7
+        with:
+          name: OpenFit-mac-arm64
+          path: desktop/dist/*.dmg
+          if-no-files-found: error
+
+      - name: Attach to the release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "OpenFit ${TAG#v}" --generate-notes || true
+          gh release upload "$TAG" desktop/dist/*.dmg --clobber

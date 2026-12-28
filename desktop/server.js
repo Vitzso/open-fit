@@ -41,23 +41,33 @@ function freePort() {
 function waitForServer(url, child, timeoutMs = 90_000) {
   const deadline = Date.now() + timeoutMs;
   return new Promise((resolve, reject) => {
-    let exited = false;
-    child.once("exit", (code) => {
-      exited = true;
-      reject(new Error(`The OpenFit server stopped (exit code ${code}).`));
-    });
+    let done = false;
+    let timer;
+    let request;
+    const finish = (error) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      request?.destroy();
+      child.removeListener("exit", onExit);
+      child.removeListener("error", onError);
+      error ? reject(error) : resolve();
+    };
+    const onExit = (code) => finish(new Error(`The OpenFit server stopped (exit code ${code}).`));
+    const onError = (error) => finish(error);
+    child.once("exit", onExit);
+    child.once("error", onError);
     const attempt = () => {
-      if (exited) return;
-      // OpenFit's HTTPS certificate comes from its own local CA; this only ever asks this PC.
-      const req = (url.startsWith("https:") ? https : http).get(url, { rejectUnauthorized: false }, (res) => {
+      if (done) return;
+      if (Date.now() > deadline) return finish(new Error("The OpenFit server didn't start in time."));
+      request = (url.startsWith("https:") ? https : http).get(url, { rejectUnauthorized: false }, (res) => {
         res.resume();
-        resolve();
+        // Allow a brief grace period for an EADDRINUSE startup failure before using this port.
+        if (res.statusCode === 200) timer = setTimeout(() => finish(), 500);
+        else timer = setTimeout(attempt, 400);
       });
-      req.setTimeout(2000, () => req.destroy());
-      req.on("error", () => {
-        if (Date.now() > deadline) reject(new Error("The OpenFit server didn't start in time."));
-        else setTimeout(attempt, 400);
-      });
+      request.setTimeout(2000, () => request.destroy());
+      request.on("error", () => { if (!done) timer = setTimeout(attempt, 400); });
     };
     attempt();
   });
@@ -157,7 +167,9 @@ async function startPhoneServer(dir) {
 function stopTree(child) {
   if (!child || child.exitCode !== null) return;
   if (process.platform === "win32") spawnSync("taskkill", ["/pid", String(child.pid), "/T", "/F"], { windowsHide: true });
-  else child.kill();
+  else if (child.openfitProcessGroup) {
+    try { process.kill(-child.pid, "SIGTERM"); } catch { child.kill(); }
+  } else child.kill();
 }
 
-module.exports = { isOpenFitDir, setupProblem, startPhoneServer, startServer, stopTree };
+module.exports = { isOpenFitDir, setupProblem, startPhoneServer, startServer, stopTree, waitForServer };
