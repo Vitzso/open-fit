@@ -68,6 +68,83 @@ function actions(list, choose) {
 }
 
 const screens = {
+  mode(s, state, choose) {
+    return [
+      el("div", { class: "eyebrow" }, "YOUR FITNESS, YOUR COMPUTER"),
+      el("h2", {}, "Where should OpenFit run?"),
+      el("p", {}, "Use this Mac as your main computer, or work with the live data on your PC. You can switch from the OpenFit menu anytime."),
+      el("div", { class: "mode-grid" },
+        el("button", { class: "mode-card", onclick: () => choose("local"), "data-action": "local" },
+          el("span", { class: "mode-icon", "aria-hidden": "true" }, "▣"),
+          el("strong", {}, "Run on this computer"),
+          el("span", {}, "Keep your database here. Log, manage and review your progress, and optionally serve your phone."),
+          el("small", {}, s.mode === "local" ? "Last used · Local host" : "Independent local host")),
+        el("button", { class: "mode-card", onclick: () => choose("remote"), "data-action": "remote" },
+          el("span", { class: "mode-icon", "aria-hidden": "true" }, "⇄"),
+          el("strong", {}, "Connect to my PC"),
+          el("span", {}, "Open your PC’s charts, records and coach over Wi-Fi or your private VPN."),
+          el("small", {}, s.mode === "remote" ? `Last used · ${s.address}` : "Your PC stays the host"))),
+      el("p", { class: "note mode-note" }, "Each host keeps its own database. Use Settings → backup and restore to move your history between computers."),
+      actions([{ id: "quit", label: "Quit", kind: "quiet" }], choose),
+    ];
+  },
+
+  remote(s, state, choose) {
+    const input = el("input", { id: "address", type: "url", placeholder: "https://192.168.1.20:3443", autocomplete: "off", spellcheck: "false" });
+    input.value = state.address;
+    input.addEventListener("input", () => { state.address = input.value; });
+    input.addEventListener("keydown", (e) => { if (e.key === "Enter") choose("connect"); });
+    return [
+      el("div", { class: "eyebrow" }, "CONNECT TO PC"),
+      el("h2", {}, "Your PC’s data, on your Mac"),
+      el("p", {}, "Start OpenFit on your PC, then copy its address from the Connection section of the dashboard. Keep both computers on the same Wi-Fi or private VPN."),
+      el("div", { class: "field" }, el("label", { for: "address" }, "OpenFit server address"), input),
+      s.error ? el("p", { class: "error-text", role: "alert" }, s.error) : null,
+      el("p", { class: "note" }, "You’ll sign in with your PC’s OpenFit passcode. Your database and AI coach continue running on the PC."),
+      actions([{ id: "connect", label: "Connect to PC", kind: "primary" }, { id: "back", label: "Back", kind: "quiet" }], choose),
+      el("button", { class: "quiet forget", onclick: () => choose("forget") }, "Forget saved certificate for this address"),
+    ];
+  },
+
+  host(s, state, choose) {
+    const passcode = el("input", { id: "passcode", type: "password", autocomplete: "new-password", minlength: "8", placeholder: "At least 8 characters" });
+    passcode.addEventListener("input", () => { state.passcode = passcode.value; });
+    const share = el("input", { id: "share", type: "checkbox" });
+    share.checked = state.share;
+    share.addEventListener("change", () => { state.share = share.checked; });
+    return [
+      el("div", { class: "eyebrow" }, "LOCAL HOST"),
+      el("h2", {}, "Make this Mac your OpenFit host"),
+      el("p", {}, "Your records stay in the folder below. The app starts and stops the server for you. Closing the window keeps it in the menu bar."),
+      el("div", { class: "field" }, el("span", { class: "label" }, "OpenFit folder"), el("div", { class: "path" }, s.folder)),
+      s.fresh ? el("div", { class: "field" }, el("label", { for: "passcode" }, "Create your OpenFit passcode"), passcode) : el("p", { class: "note" }, "Your existing settings and passcode will be used."),
+      el("label", { class: "option", for: "share" }, el("span", { class: "switch" }, share, el("i")),
+        el("div", {}, el("strong", {}, "Allow my phone and other computers to connect"), el("span", {}, "Requires a passcode. OpenFit creates HTTPS certificates for this Mac. On your phone, open the address's /ca.crt page once and trust it; camera scanning and installing the app need HTTPS."))),
+      el("p", { class: "note" }, "OpenFit checks for the AI coach (Ollama and its model) after starting and offers to install what's missing. Keep this Mac awake while other devices use it."),
+      actions([{ id: "start", label: "Start Mac host", kind: "primary" }, { id: "existing", label: "Choose existing folder…" }, { id: "back", label: "Back", kind: "quiet" }], choose),
+    ];
+  },
+  // What the AI coach needs on this Mac, and how to get what's missing.
+  coach(s, state, choose) {
+    const row = (ok, name, detail) => el("li", {}, el("span", { class: `mark ${ok ? "ok" : "missing"}`, "aria-hidden": "true" }, ok ? "✓" : "!"),
+      el("strong", {}, name), el("span", {}, detail));
+    return [
+      el("div", { class: "eyebrow" }, "AI COACH"),
+      el("h2", {}, "Set up the AI coach on this Mac"),
+      el("p", {}, "OpenFit is running. Its AI coach needs Ollama, a free app that runs the model privately on this Mac. Everything else works without it."),
+      el("ul", { class: "checklist" },
+        row(true, "OpenFit server and database", "Included in this app"),
+        row(false, "Ollama", "Not installed"),
+        row(false, `Model ${s.model}`, "Downloads in the background after Ollama (several GB)")),
+      s.brew ? null : el("p", { class: "note" }, "Download Ollama from its website, open it once, then choose Check again."),
+      actions([
+        s.brew ? { id: "install", label: "Install Ollama", kind: "primary" } : { id: "download", label: "Get Ollama…", kind: "primary" },
+        { id: "recheck", label: "Check again" },
+        { id: "skip", label: "Skip the AI coach", kind: "quiet" },
+      ], choose),
+    ];
+  },
+
   install(s, state, choose) {
     const path = el("div", { class: "path", id: "folder" }, state.folder);
     return [
@@ -167,10 +244,13 @@ let current = false; // a screen waiting for a choice (not a progress screen)
 
 function show(s) {
   if (s.appVersion) document.getElementById("version").textContent = `v${s.appVersion}`;
-  const state = { folder: s.folder, pro: s.pro ?? true };
+  const state = { folder: s.folder, pro: s.pro ?? true, address: s.address || "", passcode: "", share: s.share ?? false };
+  let submitted = false;
   const choose = (action) => {
+    if (submitted) return;
+    submitted = true;
     current = false;
-    bridge.choose({ action, folder: state.folder, pro: state.pro });
+    bridge.choose({ action, ...state });
   };
   card.replaceChildren(...screens[s.screen](s, state, choose).flat(Infinity).filter(Boolean));
   current = s.screen !== "status";
@@ -180,7 +260,7 @@ function show(s) {
 document.addEventListener("keydown", (e) => {
   if (!current) return;
   if (e.key === "Escape") {
-    const cancel = card.querySelector('[data-action="quit"], [data-action="skip"], [data-action="cancel"]');
+    const cancel = card.querySelector('[data-action="back"], [data-action="quit"], [data-action="skip"], [data-action="cancel"]');
     if (cancel) cancel.click();
   }
 });

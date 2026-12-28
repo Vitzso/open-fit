@@ -6,6 +6,8 @@ All notable changes to OpenFit. Versions follow [Semantic Versioning](https://se
 
 ### Added
 
+- **OpenFit for Mac** (Apple silicon): runs OpenFit on your Mac or connects to your PC, and offers to
+  set up the AI coach.
 - **Privacy policy** ([PRIVACY.md](PRIVACY.md)): what OpenFit stores and which requests leave your
   network.
 
@@ -14,7 +16,7 @@ All notable changes to OpenFit. Versions follow [Semantic Versioning](https://se
 - **"Nothing leaves your network" was not accurate.** Barcode lookups send the barcode to Open Food
   Facts, and the descriptions now say so.
 
-There is no 0.1.12 entry: that number was only used for the Mac download attached to 0.1.11.
+There is no 0.1.12 entry: that number was only used for an early Mac download attached to 0.1.11.
 
 ## [0.1.11] - 2026-10-22
 

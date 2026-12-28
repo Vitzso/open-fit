@@ -10,7 +10,7 @@
     "start": "electron .",
     "bundle": "node scripts/bundle.mjs",
     "dist:win": "node scripts/bundle.mjs && electron-builder --win",
-    "dist:mac": "electron-builder --mac"
+    "dist:mac": "node scripts/bundle-mac.mjs && electron-builder --mac --arm64"
   },
   "devDependencies": {
     "electron": "44.5.1",
@@ -23,6 +23,9 @@
       "main.js",
       "server.js",
       "install.js",
+      "connection.js",
+      "mac-host.js",
+      "mac-deps.js",
       "build/icon.png",
       "setup.html",
       "setup.js",
@@ -53,7 +56,22 @@
       "target": "dmg",
       "icon": "build/icon.png",
       "category": "public.app-category.healthcare-fitness",
-      "artifactName": "${productName}-${version}-${arch}.${ext}"
+      "artifactName": "${productName}-Setup-${version}-mac-${arch}.${ext}",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "extendInfo": {
+        "NSLocalNetworkUsageDescription": "OpenFit connects to your PC and lets your other devices reach the fitness server on this Mac."
+      },
+      "extraResources": [
+        {
+          "from": "bundle/openfit",
+          "to": "openfit"
+        },
+        {
+          "from": "bundle/openfit/node_modules",
+          "to": "openfit/node_modules"
+        }
+      ]
     }
   }
 }

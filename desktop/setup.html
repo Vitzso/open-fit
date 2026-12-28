@@ -75,7 +75,7 @@
       }
       .card {
         width: 100%;
-        max-width: 600px;
+        max-width: 760px;
         background: var(--card);
         border: 1px solid var(--line);
         border-radius: 16px;
@@ -304,6 +304,27 @@
         height: 16px;
         fill: currentColor;
       }
+      .eyebrow { color: var(--green); font-size: 11px; font-weight: 700; letter-spacing: .14em; margin-bottom: 12px; }
+      .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 24px 0; }
+      .mode-card { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; padding: 24px; text-align: left; }
+      .mode-card:hover { border-color: var(--green); background: #26322c; }
+      .mode-card strong { font-size: 17px; }
+      .mode-card span:not(.mode-icon) { color: var(--muted); font-size: 14px; font-weight: 400; }
+      .mode-card small { color: var(--green); font-weight: 500; overflow-wrap: anywhere; }
+      .mode-icon { display: grid; place-items: center; width: 42px; height: 42px; background: #304237; color: var(--green); border-radius: 12px; font-size: 27px; }
+      .mode-note { font-size: 13px; }
+      input[type=url], input[type=password] { width: 100%; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px; font: inherit; }
+      input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+      .error-text { color: var(--red) !important; }
+      .forget { margin-top: 18px; font-size: 12px; padding-left: 0; }
+      .checklist { list-style: none; margin: 0 0 20px; padding: 0; border: 1px solid var(--line); border-radius: 12px; }
+      .checklist li { display: flex; gap: 10px; align-items: baseline; padding: 11px 14px; }
+      .checklist li + li { border-top: 1px solid var(--line); }
+      .checklist .mark { width: 16px; flex: none; text-align: center; font-weight: 700; }
+      .checklist .ok { color: var(--green); }
+      .checklist .missing { color: var(--amber); }
+      .checklist span:last-child { color: var(--muted); font-size: 13px; margin-left: auto; text-align: right; }
+      @media (max-width: 600px) { .mode-grid { grid-template-columns: 1fr; } }
       .hidden {
         display: none !important;
       }
@@ -314,7 +335,7 @@
       <img src="build/icon.png" alt="" />
       <div>
         <h1>OpenFit <span class="chip" id="version"></span></h1>
-        <p>Private fitness tracking that runs on your own PC. Free and open source.</p>
+        <p>Private fitness tracking that runs on your own computer. Free and open source.</p>
       </div>
     </div>
 
@@ -331,7 +352,7 @@
         Source code on GitHub
       </button>
       <button type="button" id="license" title="Opens the license on GitHub in your browser">MIT license</button>
-      <span>Everything stays on this PC</span>
+      <span>Your computers. Your data.</span>
     </footer>
 
     <script src="setup.js"></script>

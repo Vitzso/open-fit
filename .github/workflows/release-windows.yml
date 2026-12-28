@@ -120,5 +120,7 @@ jobs:
             gh release upload $env:TAG $file --clobber
           } else {
             gh release create $env:TAG $file --title "OpenFit $($env:TAG.TrimStart('v'))" --generate-notes
+            # The Mac job may have created it first.
+            if ($LASTEXITCODE -ne 0) { gh release upload $env:TAG $file --clobber }
           }
           if ($LASTEXITCODE -ne 0) { throw "Couldn't attach the installer to release $env:TAG." }
